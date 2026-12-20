@@ -4,6 +4,8 @@ Solver C++17 (bản **V8**) cho bài toán giác sơ đồ Vòng loại: xếp n
 `6000 × 1500 mm`, mảnh đa giác lõm (tới 256 đỉnh) hoặc hình tròn, xoay góc liên tục bất kỳ, không lật, khe dao
 **≥ 1.0 mm**, giới hạn thời gian tối đa **120 giây/bộ**.
 
+🌐 **Web Demo trực tuyến** (xem bố cục, chuyển đổi trực tiếp **V0 ↔ V8**, soi khe nhỏ nhất & tự chấm trên trình duyệt): **https://vainest-web.vercel.app/**
+
 ![Bố cục set_000000: 31 bộ, 86,4% vải](docs/layout_set_000000.svg)
 
 ## Kết quả thực nghiệm (V8 vs bản gốc V0)
@@ -107,6 +109,9 @@ python tools/benchmark.py --data ../ITHackathon-main.zip --count 40 --step 25 --
 ```
 
 Web demo (HTML/CSS/JS thuần — có **Soi khe nhỏ nhất**, **Chuyển đổi trực tiếp bố cục V0 ↔ V8**, **Xuất SVG** và tự chấm trên trình duyệt):
+
+* **Bản triển khai trực tuyến (Vercel)**: https://vainest-web.vercel.app/
+* **Chạy nội bộ (local)**:
 
 ```bash
 python -m http.server -d web 8000      # mở http://localhost:8000
