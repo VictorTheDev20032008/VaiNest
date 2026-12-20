@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VảiNest · Xếp sơ đồ cắt vải</title>
+  <meta name="theme-color" content="#21244D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>VảiNest</h1>
+        <p>Xếp sơ đồ cắt vải: tối đa số bộ rập, khe dao 1 mm, xoay tự do</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-view="layout">Bố cục</button>
+      <button class="tab" data-view="howto">Cách dùng</button>
+    </nav>
+  </header>
+
+  <main id="view-layout" class="layout">
+    <aside class="side">
+      <section class="card">
+        <h2>Dữ liệu</h2>
+        <label class="field">Ví dụ có sẵn
+          <select id="example"></select>
+        </label>
+        <div class="drop" id="drop">
+          <p>Kéo thả <b>input.json</b> và <b>output.json</b> vào đây</p>
+          <div class="row">
+            <label class="btn">Chọn input<input type="file" id="fileIn" accept=".json" hidden></label>
+            <label class="btn">Chọn output<input type="file" id="fileOut" accept=".json" hidden></label>
+          </div>
+          <p class="hint">File chỉ được đọc trong trình duyệt, không gửi lên máy chủ nào.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Kết quả chấm</h2>
+        <div id="verdict" class="verdict wait">Chưa có dữ liệu</div>
+        <dl class="metrics">
+          <div><dt>Số bộ n</dt><dd id="mN">–</dd></div>
+          <div><dt>Cận trên (diện tích)</dt><dd id="mUB">–</dd></div>
+          <div><dt>Vải thừa WA</dt><dd id="mWA">–</dd></div>
+          <div><dt>Tỉ lệ sử dụng</dt><dd id="mU">–</dd></div>
+          <div><dt>Khe nhỏ nhất</dt><dd id="mGap">–</dd></div>
+          <div><dt>Số mảnh</dt><dd id="mP">–</dd></div>
+        </dl>
+        <div class="bar"><div id="uBar"></div></div>
+        <div id="compareBox" class="compare-box" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2>Loại mảnh <span class="sub" id="typeCount"></span></h2>
+        <ul id="legend" class="legend"></ul>
+      </section>
+
+      <section class="card" id="errCard" hidden>
+        <h2>Lỗi</h2>
+        <ul id="errors" class="errors"></ul>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="toolbar">
+        <div class="seg">
+          <button class="segbtn active" data-color="type">Tô theo loại</button>
+          <button class="segbtn" data-color="set">Tô theo bộ</button>
+        </div>
+        <span class="tip">Lăn chuột để phóng to, kéo để di chuyển, bấm vào mảnh để làm nổi cả bộ</span>
+        <button class="btn ghost" id="zoomGap" title="Phóng to đúng vị trí cặp mảnh sát nhau nhất">Soi khe nhỏ nhất</button>
+        <button class="btn ghost" id="exportSvg" title="Tải bố cục hiện tại ra file SVG">Xuất SVG</button>
+        <button class="btn ghost" id="fit">Vừa khung</button>
+      </div>
+      <div class="canvasWrap" id="wrap">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="tooltip" class="tooltip" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <main id="view-howto" class="howto" hidden>
+    <article class="card prose">
+      <h2>Chạy solver trên máy (VảiNest V8)</h2>
+<pre><code>git clone &lt;repo&gt; && cd &lt;repo&gt;
+make                      # biên dịch solver/nester (C++17, -O3 -pthread, 0 thư viện ngoài)
+./solver/nester data/samples/set_000000.json out.json --time 30
+python checker/check.py data/samples/set_000000.json out.json
+python tests/run_e2e.py --self-test
+python tools/render.py data/samples/set_000000.json out.json layout.svg</code></pre>
+      <h2>Định dạng &amp; Tham số chính</h2>
+      <p>Đầu vào gồm <code>L</code>, <code>W</code> (mm) và danh sách mảnh (<code>id</code>, <code>quantity</code>,
+        <code>vertices</code> ngược chiều kim đồng hồ hoặc <code>radius</code>). Đầu ra là
+        <code>{"placements": [{"set_id", "piece_id", "vertices" | "center"}]}</code> với toạ độ cuối cùng (≥ 10 chữ số thập phân).</p>
+      <p>Tham số: <code>--time S</code> (ngân sách giây, tối đa 120), <code>--threads T</code> (đa luồng, <code>1</code> để tất định),
+        <code>--fast-tiebreak</code> (dừng sớm bảo thủ khi đã hội tụ để thắng khi hoà <code>WA</code>).</p>
+      <h2>Trang này kiểm tra gì</h2>
+      <ul>
+        <li>Mỗi mảnh là bản sao cứng của mảnh đầu vào (xoay + dời, không lật), sai số tối đa 0,000001 mm.</li>
+        <li>Mảnh nằm trọn trong tấm vải L × W.</li>
+        <li>Khoảng cách giữa hai mảnh bất kỳ tối thiểu 1 mm — bấm <b>Soi khe nhỏ nhất</b> để phóng thẳng vào cặp mảnh sát nhất và xem đoạn đo trực quan; trên các bộ có cải thiện mạnh (<code>set_000000</code>, <code>set_000001</code>), bấm <b>Xem bản gốc V0</b> trong khung so sánh để đối chiếu trực tiếp hai sơ đồ cắt trên cùng khung hình.</li>
+        <li>Mỗi bộ đủ mọi loại mảnh với đúng số lượng.</li>
+      </ul>
+      <p>Checker của trang được viết lại theo đặc tả trong đề và đồng thuận 100% với <code>checker/check.py</code> và <code>tests/validator.py</code>.
+        Kết quả chính thức do checker của BTC quyết định.</p>
+      <h2>Minh bạch về AI (Điều 10 thể lệ)</h2>
+      <p>Solver chạy hoàn toàn ngoại tuyến bằng hình học chính xác + tìm kiếm tổ hợp (không gọi API hay nhận diện bộ test; vượt qua 100% kiểm toán tệp thực thi PE/ELF).
+        Nhóm có dùng trợ lý AI trong quá trình thiết kế, viết mã và tài liệu; chi tiết khai báo đầy đủ nằm trong
+        <code>AI_USAGE.md</code> của repo.</p>
+    </article>
+  </main>
+
+  <footer class="foot">IT Hackathon 2026 · Vòng loại · Dữ liệu xử lý hoàn toàn trên trình duyệt</footer>
+
+  <script src="checker.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

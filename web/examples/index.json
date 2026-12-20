@@ -1,0 +1,39 @@
+[
+ {
+  "name": "set_000000 · n = 31 bộ · 86,4%",
+  "input": "examples/set_000000.json",
+  "output": "examples/set_000000_out.json",
+  "v0_output": "examples/set_000000_v0_out.json",
+  "v0_n": 28,
+  "v0_util": 0.78067
+ },
+ {
+  "name": "set_000001 · n = 24 bộ · 85,2%",
+  "input": "examples/set_000001.json",
+  "output": "examples/set_000001_out.json",
+  "v0_output": "examples/set_000001_v0_out.json",
+  "v0_n": 22,
+  "v0_util": 0.78139
+ },
+ {
+  "name": "set_000002 · n = 28 bộ · 87,2%",
+  "input": "examples/set_000002.json",
+  "output": "examples/set_000002_out.json",
+  "v0_n": 27,
+  "v0_util": 0.84122
+ },
+ {
+  "name": "set_000003 · n = 17 bộ · 82,8%",
+  "input": "examples/set_000003.json",
+  "output": "examples/set_000003_out.json",
+  "v0_n": 16,
+  "v0_util": 0.77882
+ },
+ {
+  "name": "set_000004 · n = 14 bộ · 80,8%",
+  "input": "examples/set_000004.json",
+  "output": "examples/set_000004_out.json",
+  "v0_n": 14,
+  "v0_util": 0.80787
+ }
+]

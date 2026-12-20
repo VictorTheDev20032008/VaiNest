@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: make portable
+      - name: Run E2E self-tests and Tier 1 smoke check
+        run: |
+          python tests/run_e2e.py --self-test
+          python tests/run_e2e.py --tier 1 --solver ./solver/nester
+      - name: Solve + check 5 bộ mẫu (10 giây/bộ)
+        run: |
+          for f in data/samples/*.json; do
+            ./solver/nester "$f" /tmp/out.json --time 10
+            python checker/check.py "$f" /tmp/out.json
+          done

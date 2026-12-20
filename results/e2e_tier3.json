@@ -1,0 +1,233 @@
+{
+  "solver": "D:\\[Project] ITHackathon\\VaiNest-main\\solver\\nester.exe",
+  "binary_audit": {
+    "fair": true,
+    "format": "PE",
+    "imported_dlls": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "kernel32.dll"
+    ],
+    "forbidden_dlls": [],
+    "suspicious_strings": [],
+    "errors": []
+  },
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "valid": 8,
+    "mean_utilization": 0.77768658851157,
+    "total_WA": 7597820.853458172,
+    "max_runtime_s": 28.816124999997555
+  },
+  "results": [
+    {
+      "case_id": "T3_01",
+      "tier": 3,
+      "group": "Pairwise",
+      "features": [
+        "F3",
+        "F7",
+        "F14"
+      ],
+      "description": "Circles nested inside deep concavity (conv<0.4)",
+      "passed": true,
+      "valid": true,
+      "n": 15,
+      "ub": 22,
+      "WA": 169868.37273547892,
+      "utilization": 0.6629595779057958,
+      "min_gap": 1.0001000020575148,
+      "max_vertex_dev": 1.139086659085919e-13,
+      "runtime_s": 13.395537599993986,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {}
+    },
+    {
+      "case_id": "T3_02",
+      "tier": 3,
+      "group": "Pairwise",
+      "features": [
+        "F1",
+        "F2",
+        "F3",
+        "F20"
+      ],
+      "description": "Custom 4500x1200 + 30 types/40 pcs + 256v + circles",
+      "passed": true,
+      "valid": true,
+      "n": 33,
+      "ub": 43,
+      "WA": 1263089.5002987161,
+      "utilization": 0.7660945369817193,
+      "min_gap": 1.0000999999481985,
+      "max_vertex_dev": 7.5274080505764e-11,
+      "runtime_s": 28.625491099999635,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {}
+    },
+    {
+      "case_id": "T3_03",
+      "tier": 3,
+      "group": "Pairwise",
+      "features": [
+        "F14",
+        "F15",
+        "F16",
+        "F20"
+      ],
+      "description": "Deep concavities + 28:1 strips + high ub",
+      "passed": true,
+      "valid": true,
+      "n": 101,
+      "ub": 118,
+      "WA": 1345614.0,
+      "utilization": 0.8504873333333334,
+      "min_gap": 1.0000501360159433,
+      "max_vertex_dev": 6.799356858009398e-11,
+      "runtime_s": 28.67931399999361,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {}
+    },
+    {
+      "case_id": "T3_04",
+      "tier": 3,
+      "group": "Pairwise",
+      "features": [
+        "F5",
+        "F15",
+        "F16",
+        "F17"
+      ],
+      "description": "23.7 deg pre-rotated mating wedges + circle",
+      "passed": true,
+      "valid": true,
+      "n": 48,
+      "ub": 52,
+      "WA": 71885.30506711348,
+      "utilization": 0.9201274388143184,
+      "min_gap": 1.0000500014614906,
+      "max_vertex_dev": 6.534220228467299e-11,
+      "runtime_s": 13.440512899993337,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {}
+    },
+    {
+      "case_id": "T3_05",
+      "tier": 3,
+      "group": "Pairwise",
+      "features": [
+        "F2",
+        "F3",
+        "F7",
+        "F13"
+      ],
+      "description": "256v collinear concave + r=1 circles + 270x poly / 8594x max ratio",
+      "passed": true,
+      "valid": true,
+      "n": 24,
+      "ub": 39,
+      "WA": 426898.4071052554,
+      "utilization": 0.6047236971247635,
+      "min_gap": 1.0001000997000062,
+      "max_vertex_dev": 2.274846706538671e-13,
+      "runtime_s": 13.536867399991024,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {}
+    },
+    {
+      "case_id": "T3_06",
+      "tier": 3,
+      "group": "Pairwise",
+      "features": [
+        "F19",
+        "F20"
+      ],
+      "description": "Strict --time deadline compliance (3s and 10s)",
+      "passed": true,
+      "valid": true,
+      "n": 32,
+      "ub": 43,
+      "WA": 1388450.4245320885,
+      "utilization": 0.7428795510125762,
+      "min_gap": 1.0000999999929991,
+      "max_vertex_dev": 7.432380811626083e-11,
+      "runtime_s": 2.812224099994637,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [
+        "t1=2.81s,t2=9.19s"
+      ],
+      "baseline": {}
+    },
+    {
+      "case_id": "T3_07",
+      "tier": 3,
+      "group": "Pairwise",
+      "features": [
+        "F19"
+      ],
+      "description": "Seed determinism (threads=1) + multi-thread (threads=4)",
+      "passed": true,
+      "valid": true,
+      "n": 99,
+      "ub": 118,
+      "WA": 1497186.0,
+      "utilization": 0.833646,
+      "min_gap": 1.0001000021599546,
+      "max_vertex_dev": 3.5899848093632673e-11,
+      "runtime_s": 7.500781900002039,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [
+        "mt_n=99(t=4)"
+      ],
+      "baseline": {}
+    },
+    {
+      "case_id": "T3_08",
+      "tier": 3,
+      "group": "Pairwise",
+      "features": [
+        "F1",
+        "F2",
+        "F3",
+        "F20"
+      ],
+      "description": "Omitted L/W + 256v + circles + 40 pcs/set",
+      "passed": true,
+      "valid": true,
+      "n": 36,
+      "ub": 42,
+      "WA": 1434828.8437195197,
+      "utilization": 0.8405745729200533,
+      "min_gap": 1.0001000014589003,
+      "max_vertex_dev": 6.154438823864121e-11,
+      "runtime_s": 28.816124999997555,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {}
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "solver": "D:\\[Project] ITHackathon\\VaiNest-main\\solver\\nester.exe",
+  "binary_audit": {
+    "fair": true,
+    "format": "PE",
+    "imported_dlls": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "kernel32.dll"
+    ],
+    "forbidden_dlls": [],
+    "suspicious_strings": [],
+    "errors": []
+  },
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "valid": 12,
+    "mean_utilization": 0.8240643329274584,
+    "total_WA": 19001052.0438345,
+    "max_runtime_s": 29.69267450000916
+  },
+  "results": [
+    {
+      "case_id": "set_000000",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F1",
+        "F2",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F15",
+        "F16"
+      ],
+      "description": "Baseline reference sample (6 types, 12 pcs)",
+      "passed": true,
+      "valid": true,
+      "n": 31,
+      "ub": 35,
+      "WA": 1221222.3630765015,
+      "utilization": 0.8643086263248332,
+      "min_gap": 1.000100000005243,
+      "max_vertex_dev": 7.637352805917742e-11,
+      "runtime_s": 28.932807699995465,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "n": 28,
+        "util": 0.78067,
+        "WA": 1974007.2957,
+        "ub": 35
+      }
+    },
+    {
+      "case_id": "set_000003",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F14",
+        "F15",
+        "F16"
+      ],
+      "description": "Deep concavity (conv=0.417, 13 types, 25 pcs)",
+      "passed": true,
+      "valid": true,
+      "n": 17,
+      "ub": 20,
+      "WA": 1552578.9035214987,
+      "utilization": 0.8274912329420557,
+      "min_gap": 1.0000999999994509,
+      "max_vertex_dev": 9.731699557771372e-11,
+      "runtime_s": 29.514237600000342,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "n": 16,
+        "util": 0.77882,
+        "WA": 1990662.4974,
+        "ub": 20
+      }
+    },
+    {
+      "case_id": "set_000004",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F17",
+        "F18",
+        "F20"
+      ],
+      "description": "Extreme strip aspect (26.55:1, 16 types, 30 pcs)",
+      "passed": true,
+      "valid": true,
+      "n": 14,
+      "ub": 17,
+      "WA": 1729175.8808120023,
+      "utilization": 0.8078693465764442,
+      "min_gap": 1.0000999999895246,
+      "max_vertex_dev": 7.811013842845008e-11,
+      "runtime_s": 28.88654690000112,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "n": 14,
+        "util": 0.80787,
+        "WA": 1729175.8808,
+        "ub": 17
+      }
+    },
+    {
+      "case_id": "set_000225",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F17",
+        "F18"
+      ],
+      "description": "Low baseline utilization regime (14 types, 28 pcs)",
+      "passed": true,
+      "valid": true,
+      "n": 9,
+      "ub": 11,
+      "WA": 1861283.9775239974,
+      "utilization": 0.7931906691640003,
+      "min_gap": 1.0000999999974067,
+      "max_vertex_dev": 8.204285690698293e-11,
+      "runtime_s": 28.818071500005317,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "n": 8,
+        "util": 0.70506,
+        "WA": 2654474.6467,
+        "ub": 11
+      }
+    },
+    {
+      "case_id": "set_000250",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F14",
+        "F16",
+        "F20"
+      ],
+      "description": "Deep concavity + high ub=42 + 303.7x area ratio",
+      "passed": true,
+      "valid": true,
+      "n": 35,
+      "ub": 42,
+      "WA": 1501421.5394625012,
+      "utilization": 0.8331753845041665,
+      "min_gap": 1.000099999995185,
+      "max_vertex_dev": 8.030489495952908e-11,
+      "runtime_s": 29.234687900010613,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "n": 35,
+        "util": 0.83318,
+        "WA": 1501421.5395,
+        "ub": 42
+      }
+    },
+    {
+      "case_id": "set_000536",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F20"
+      ],
+      "description": "Largest set area (1.29M mm^2, 37 pcs/set, ub=6)",
+      "passed": true,
+      "valid": true,
+      "n": 5,
+      "ub": 6,
+      "WA": 2545531.476477498,
+      "utilization": 0.717163169280278,
+      "min_gap": 1.0001000000382485,
+      "max_vertex_dev": 7.735393125596485e-11,
+      "runtime_s": 29.216036800004076,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "ub": 6
+      }
+    },
+    {
+      "case_id": "set_000749",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F16",
+        "F20"
+      ],
+      "description": "Max theoretical pieces (34 pcs/set, ub=42, 1428 pcs)",
+      "passed": true,
+      "valid": true,
+      "n": 37,
+      "ub": 42,
+      "WA": 1201066.0975505002,
+      "utilization": 0.8665482113832778,
+      "min_gap": 1.000100000004156,
+      "max_vertex_dev": 8.732127928790531e-11,
+      "runtime_s": 29.522123699993244,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "ub": 42
+      }
+    },
+    {
+      "case_id": "set_000382",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F14",
+        "F16",
+        "F17"
+      ],
+      "description": "Max ub=44 + deep concavity + 19.1:1 aspect",
+      "passed": true,
+      "valid": true,
+      "n": 37,
+      "ub": 44,
+      "WA": 1438940.002200501,
+      "utilization": 0.8401177775332777,
+      "min_gap": 1.0000999999544442,
+      "max_vertex_dev": 8.15029376100619e-11,
+      "runtime_s": 29.19289910000225,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "ub": 44
+      }
+    },
+    {
+      "case_id": "set_000808",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F14",
+        "F20"
+      ],
+      "description": "Max 40 pcs/set + 96-vertex + 0.417 concavity",
+      "passed": true,
+      "valid": true,
+      "n": 25,
+      "ub": 29,
+      "WA": 1418875.3638375,
+      "utilization": 0.8423471817958333,
+      "min_gap": 1.0001000001406544,
+      "max_vertex_dev": 8.867602492709347e-11,
+      "runtime_s": 29.69267450000916,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "ub": 29
+      }
+    },
+    {
+      "case_id": "set_000043",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F2",
+        "F14"
+      ],
+      "description": "All high-vertex curved pieces (21..96v) + 0.417 conv",
+      "passed": true,
+      "valid": true,
+      "n": 24,
+      "ub": 29,
+      "WA": 1606321.5398879992,
+      "utilization": 0.8215198289013335,
+      "min_gap": 1.0001000000333466,
+      "max_vertex_dev": 7.940395027644097e-11,
+      "runtime_s": 29.689723399991635,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "ub": 29
+      }
+    },
+    {
+      "case_id": "set_000443",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F18"
+      ],
+      "description": "7 types, 15 pcs, 237.2x area ratio",
+      "passed": true,
+      "valid": true,
+      "n": 14,
+      "ub": 17,
+      "WA": 1835170.0847079987,
+      "utilization": 0.7960922128102224,
+      "min_gap": 1.0001000001536586,
+      "max_vertex_dev": 7.402848749640816e-11,
+      "runtime_s": 28.779517300004954,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "ub": 17
+      }
+    },
+    {
+      "case_id": "set_000849",
+      "tier": 4,
+      "group": "RealWorld",
+      "features": [
+        "F17",
+        "F18"
+      ],
+      "description": "Dataset max 452.4x area ratio + 18.0:1 aspect",
+      "passed": true,
+      "valid": true,
+      "n": 16,
+      "ub": 18,
+      "WA": 1089464.8147760006,
+      "utilization": 0.8789483539137777,
+      "min_gap": 1.000100000013017,
+      "max_vertex_dev": 7.621089403641298e-11,
+      "runtime_s": 29.076616999998805,
+      "fairness_ok": true,
+      "errors": [],
+      "notes": [],
+      "baseline": {
+        "ub": 18
+      }
+    }
+  ]
+}
