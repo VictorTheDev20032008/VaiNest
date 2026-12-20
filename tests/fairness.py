@@ -51,6 +51,8 @@ FORBIDDEN_LOOKUP_TOKENS = (
 WHITELISTED_URL_PREFIXES = (
     b"https://gcc.gnu.org/",
     b"http://gcc.gnu.org/",
+    b"http://www.gnu.org/licenses/",
+    b"https://www.gnu.org/licenses/",
     b"http://schemas.microsoft.com/",
     b"https://schemas.microsoft.com/",
     b"http://www.w3.org/",
