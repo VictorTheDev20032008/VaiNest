@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import ctypes
-from ctypes import wintypes
 import json
 import os
 from pathlib import Path
@@ -14,6 +13,11 @@ import tempfile
 import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 import uuid
+
+if sys.platform == "win32":
+    from ctypes import wintypes
+else:  # pragma: no cover
+    wintypes = None  # type: ignore[assignment]
 
 try:
     import pefile

@@ -406,7 +406,7 @@ class FixtureAndBinarySanityTests(unittest.TestCase):
         self.assertFalse(res["valid"])
 
     def test_existing_solver_binary_audit(self):
-        solver = VAINEST_ROOT / "solver" / "nester.exe"
+        solver = VAINEST_ROOT / "solver" / ("nester.exe" if sys.platform == "win32" else "nester")
         if solver.is_file():
             rep = audit_solver_binary(str(solver))
             self.assertTrue(rep["fair"], rep["errors"])

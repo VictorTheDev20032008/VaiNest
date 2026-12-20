@@ -301,7 +301,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--case", default=None, help="Run a single case_id (e.g. set_000000 or T1_B2)")
     parser.add_argument(
         "--solver",
-        default=str(VAINEST_ROOT / "solver" / "nester.exe"),
+        default=str(VAINEST_ROOT / "solver" / ("nester.exe" if sys.platform == "win32" else "nester")),
         help="Path to solver executable",
     )
     parser.add_argument("--time", type=float, default=None, help="Override --time budget (seconds)")
