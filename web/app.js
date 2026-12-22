@@ -1,4 +1,4 @@
-// app.js - giao diện xem bố cục và chấm điểm
+// app.js - giao diện xem bố cục, tự giải file JSON trực tiếp trên trình duyệt và chấm điểm
 (function () {
   const $ = (id) => document.getElementById(id);
   const svg = $("svg"), wrap = $("wrap"), tip = $("tooltip");
@@ -6,61 +6,302 @@
   const state = {
     input: null, output: null, result: null, colorBy: "type", view: null,
     focusSet: null, showGap: false, meta: null,
-    v6Output: null, v6Result: null, v0Output: null, viewingV0: false
+    v6Output: null, v6Result: null, v0Output: null, viewingV0: false,
+    examples: [], customInput: null, customOutput: null, customName: null,
+    worker: null, solving: false,
   };
 
   const fmt = (x, d = 0) => x == null ? "–" : x.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
   function hue(i) { return `hsl(${(i * 137.508) % 360} 62% 70%)`; }
 
-  // ---------- nạp dữ liệu ----------
+  function normalizeInput(raw) {
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.pieces) || raw.pieces.length === 0) {
+      throw new Error("File JSON không có danh sách mảnh 'pieces' hợp lệ.");
+    }
+    const L = raw.L != null ? Number(raw.L) : 6000;
+    const W = raw.W != null ? Number(raw.W) : 1500;
+    if (!Number.isFinite(L) || L <= 0 || !Number.isFinite(W) || W <= 0) {
+      throw new Error("Kích thước tấm vải L, W không hợp lệ.");
+    }
+    return { ...raw, L, W };
+  }
+
+  function parseJsonText(text) {
+    const clean = String(text || "").replace(/^\uFEFF/, "").trim();
+    if (!clean) throw new Error("Nội dung JSON trống.");
+    return JSON.parse(clean);
+  }
+
+  function stopSolver() {
+    if (state.worker) {
+      try { state.worker.postMessage({ type: "stop" }); } catch (_) {}
+      try { state.worker.terminate(); } catch (_) {}
+      state.worker = null;
+    }
+    state.solving = false;
+    updateSolveUi();
+  }
+
+  function updateSolveUi(statusText = null) {
+    const isCustom = $("example").value === "custom";
+    $("drop").classList.toggle("custom-active", isCustom);
+    const hasCustomIn = !!state.customInput;
+    $("solveControls").hidden = !hasCustomIn && !isCustom;
+    $("btnSolve").disabled = !hasCustomIn || state.solving;
+    $("btnStop").hidden = !state.solving;
+    $("solveTime").disabled = state.solving;
+
+    const info = $("customFileInfo");
+    if (hasCustomIn) {
+      const inp = state.customInput;
+      const pcsPerSet = inp.pieces.reduce((s, p) => s + (p.quantity || 0), 0);
+      info.hidden = false;
+      info.innerHTML = `<b>${(state.customName || "custom.json").replace(/</g, "&lt;")}</b> · ` +
+        `${fmt(inp.L)} × ${fmt(inp.W)} mm · ${inp.pieces.length} loại (${pcsPerSet} mảnh/bộ)`;
+    } else {
+      info.hidden = true;
+    }
+
+    const st = $("solveStatus");
+    if (statusText) {
+      st.hidden = false;
+      st.textContent = statusText;
+    } else if (!state.solving) {
+      st.hidden = true;
+    }
+  }
+
+  function runBrowserSolver(inp) {
+    if (!inp) return;
+    stopSolver();
+    state.solving = true;
+    const timeSec = Number($("solveTime").value) || 5;
+    updateSolveUi(`Đang xếp vải trên trình duyệt (tối đa ${timeSec}s)...`);
+    const v = $("verdict");
+    v.className = "verdict wait";
+    v.textContent = `Đang giải (tối đa ${timeSec}s)...`;
+
+    const onDone = (res) => {
+      state.solving = false;
+      state.worker = null;
+      const out = res.output || { placements: [] };
+      state.customOutput = out;
+      const sec = ((res.elapsedMs || 0) / 1000).toFixed(2);
+      updateSolveUi(`Hoàn tất trong ${sec}s · xếp được ${res.n}/${res.ub} bộ (bấm "Tải JSON" để lưu).`);
+      setData(inp, out, { customSolved: true, elapsedMs: res.elapsedMs }, null);
+    };
+
+    const onError = (msg) => {
+      state.solving = false;
+      state.worker = null;
+      updateSolveUi(`Lỗi khi giải: ${msg}`);
+      setData(inp, { placements: [] }, null, null);
+    };
+
+    // Ưu tiên chạy Web Worker để không đơ giao diện; fallback main thread nếu mở file://
+    let workerStarted = false;
+    if (typeof Worker !== "undefined" && location.protocol !== "file:") {
+      try {
+        const w = new Worker("solver-worker.js");
+        state.worker = w;
+        w.onmessage = (ev) => {
+          const msg = ev.data || {};
+          if (msg.type === "progress") {
+            updateSolveUi(`${msg.phase || "Đang tối ưu..."} (${msg.pct || 0}%)`);
+            $("verdict").textContent = `Đang giải... ${msg.n || 0}/${msg.ub || "?"} bộ (${msg.pct || 0}%)`;
+          } else if (msg.type === "done") {
+            w.terminate();
+            onDone(msg);
+          } else if (msg.type === "error") {
+            w.terminate();
+            onError(msg.message || "Không giải được");
+          }
+        };
+        w.onerror = () => {
+          w.terminate();
+          state.worker = null;
+          // Fallback chạy trực tiếp trên main thread nếu Worker lỗi
+          setTimeout(() => {
+            try { onDone(window.solveLayoutInBrowser(inp, timeSec)); }
+            catch (e) { onError(e.message || String(e)); }
+          }, 30);
+        };
+        w.postMessage({ type: "solve", input: inp, timeSec });
+        workerStarted = true;
+      } catch (_) {
+        workerStarted = false;
+      }
+    }
+
+    if (!workerStarted) {
+      setTimeout(() => {
+        try {
+          if (typeof window.solveLayoutInBrowser !== "function") {
+            throw new Error("Không tải được bộ giải trên trình duyệt.");
+          }
+          onDone(window.solveLayoutInBrowser(inp, timeSec));
+        } catch (e) {
+          onError(e.message || String(e));
+        }
+      }, 30);
+    }
+  }
+
+  // ---------- nạp dữ liệu (6 lựa chọn: Tự nhập + 5 demo) ----------
   async function loadExamples() {
+    const sel = $("example");
     try {
       const list = await (await fetch("examples/index.json")).json();
-      const sel = $("example");
-      sel.innerHTML = list.map((e, i) => `<option value="${i}">${e.name}</option>`).join("");
+      state.examples = list;
+      const opts = [
+        `<option value="custom">✏️ Tự nhập file JSON đề bài (giải trực tiếp)</option>`,
+        ...list.map((e, i) => `<option value="${i}">${e.name}</option>`),
+      ];
+      sel.innerHTML = opts.join("");
       sel.onchange = async () => {
-        const e = list[sel.value];
+        stopSolver();
+        if (sel.value === "custom") {
+          updateSolveUi(state.customInput ? null : "Chọn hoặc kéo thả file đề bài .json ở khung trên.");
+          if (state.customInput) {
+            setData(state.customInput, state.customOutput || { placements: [] }, null, null);
+          } else {
+            showEmptyCustomPrompt();
+          }
+          return;
+        }
+        const e = list[Number(sel.value)];
+        if (!e) return;
+        updateSolveUi();
         const reqs = [fetch(e.input).then(r => r.json()), fetch(e.output).then(r => r.json())];
         if (e.v0_output) reqs.push(fetch(e.v0_output).then(r => r.ok ? r.json() : null).catch(() => null));
         const [a, b, v0] = await Promise.all(reqs);
-        setData(a, b, e, v0 || null);
+        setData(normalizeInput(a), b, e, v0 || null);
       };
-      if (list.length) sel.onchange();
+      if (list.length) {
+        sel.value = "0";
+        sel.onchange();
+      }
     } catch (err) {
-      $("example").innerHTML = "<option>Không tải được ví dụ</option>";
+      sel.innerHTML = `<option value="custom">✏️ Tự nhập file JSON đề bài (giải trực tiếp)</option>`;
+      sel.value = "custom";
+      updateSolveUi("Chọn hoặc kéo thả file đề bài .json để tự giải.");
+      showEmptyCustomPrompt();
     }
+  }
+
+  function showEmptyCustomPrompt() {
+    state.input = null; state.output = null; state.result = null;
+    state.meta = null; state.v0Output = null; state.v6Output = null;
+    svg.innerHTML = "";
+    const v = $("verdict");
+    v.className = "verdict wait";
+    v.textContent = "Chưa nạp file JSON đề bài";
+    ["mN", "mUB", "mWA", "mU", "mGap", "mP"].forEach(id => $(id).textContent = "–");
+    $("uBar").style.width = "0%";
+    $("compareBox").hidden = true;
+    $("errCard").hidden = true;
+    $("typeCount").textContent = "";
+    $("legend").innerHTML = "";
   }
 
   function readFile(file) {
     return new Promise((res, rej) => {
       const fr = new FileReader();
-      fr.onload = () => { try { res(JSON.parse(fr.result)); } catch (e) { rej(e); } };
-      fr.onerror = rej;
-      fr.readAsText(file);
+      fr.onload = () => { try { res(parseJsonText(fr.result)); } catch (e) { rej(e); } };
+      fr.onerror = () => rej(new Error("Không đọc được file."));
+      fr.readAsText(file, "utf-8");
     });
   }
-  async function handleFiles(files) {
+
+  async function handleFiles(files, role = "auto") {
+    if (!files || !files.length) return;
+    let newInput = null, newOutput = null, newName = null;
     for (const f of files) {
       try {
         const j = await readFile(f);
-        if (j.pieces) state.input = j; else if (j.placements) state.output = j;
-      } catch (e) { alert(`Không đọc được ${f.name}: ${e.message}`); }
+        if (role === "input" || (role === "auto" && Array.isArray(j.pieces))) {
+          newInput = normalizeInput(j);
+          newName = f.name;
+        } else if (role === "output" || (role === "auto" && Array.isArray(j.placements))) {
+          newOutput = j;
+        } else {
+          alert(`File "${f.name}" không đúng định dạng đề bài (thiếu "pieces") hoặc kết quả (thiếu "placements").`);
+        }
+      } catch (e) {
+        alert(`Không đọc được "${f.name}": ${e.message}`);
+      }
     }
-    if (state.input) setData(state.input, state.output || { placements: [] });
+
+    if (newInput) {
+      stopSolver();
+      state.customInput = newInput;
+      state.customName = newName;
+      $("example").value = "custom";
+      if (newOutput) {
+        // Người dùng nạp đồng thời cả input và output => chấm & vẽ ngay
+        state.customOutput = newOutput;
+        updateSolveUi("Đã nạp cặp input + output có sẵn.");
+        setData(newInput, newOutput, null, null);
+      } else {
+        // Chỉ nạp input => xóa output cũ và TỰ ĐỘNG GIẢI ngay trên trình duyệt!
+        state.customOutput = { placements: [] };
+        setData(newInput, { placements: [] }, null, null);
+        runBrowserSolver(newInput);
+      }
+    } else if (newOutput) {
+      const targetInput = state.input || state.customInput;
+      if (!targetInput) {
+        alert("Bạn hãy chọn file đề bài (input.json) trước khi nạp output.json.");
+        return;
+      }
+      stopSolver();
+      if ($("example").value === "custom") state.customOutput = newOutput;
+      updateSolveUi("Đã nạp output.json có sẵn.");
+      setData(targetInput, newOutput, null, null);
+    }
   }
-  $("fileIn").onchange = (e) => handleFiles(e.target.files);
-  $("fileOut").onchange = (e) => handleFiles(e.target.files);
+
+  $("fileIn").onchange = (e) => { handleFiles(e.target.files, "input"); e.target.value = ""; };
+  $("fileOut").onchange = (e) => { handleFiles(e.target.files, "output"); e.target.value = ""; };
+  $("btnSolve").onclick = () => { if (state.customInput) runBrowserSolver(state.customInput); };
+  $("btnStop").onclick = () => { stopSolver(); updateSolveUi("Đã dừng giải."); };
+  $("btnParsePaste").onclick = () => {
+    try {
+      const j = parseJsonText($("jsonPaste").value);
+      if (Array.isArray(j.pieces)) {
+        const inp = normalizeInput(j);
+        stopSolver();
+        state.customInput = inp;
+        state.customName = "json_dan_tay.json";
+        state.customOutput = { placements: [] };
+        $("example").value = "custom";
+        $("pasteBox").open = false;
+        setData(inp, { placements: [] }, null, null);
+        runBrowserSolver(inp);
+      } else if (Array.isArray(j.placements)) {
+        if (!state.input) { alert("Hãy nạp JSON đề bài (có 'pieces') trước."); return; }
+        stopSolver();
+        setData(state.input, j, null, null);
+      } else {
+        alert("JSON dán vào cần có trường 'pieces' (đề bài) hoặc 'placements' (kết quả).");
+      }
+    } catch (e) {
+      alert(`JSON không hợp lệ: ${e.message}`);
+    }
+  };
+
   const drop = $("drop");
   ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", e => handleFiles(e.dataTransfer.files));
+  drop.addEventListener("drop", e => handleFiles(e.dataTransfer.files, "auto"));
 
   function setData(inp, out, meta = null, v0Out = null) {
-    state.input = inp; state.output = out; state.v6Output = out; state.v0Output = v0Out; state.viewingV0 = false;
+    const normInp = normalizeInput(inp);
+    state.input = normInp; state.output = out; state.v6Output = out; state.v0Output = v0Out; state.viewingV0 = false;
     state.focusSet = null; state.showGap = false; state.meta = meta;
     const zg = $("zoomGap"); if (zg) zg.classList.remove("active-btn");
     const t0 = performance.now();
-    state.result = checkLayout(inp, out);
+    state.result = checkLayout(normInp, out);
     state.result.ms = performance.now() - t0;
     state.v6Result = state.result;
     renderMetrics(); renderLegend(); draw(); fit();
@@ -82,7 +323,8 @@
   function renderMetrics() {
     const r = state.result, v = $("verdict");
     v.className = "verdict " + (r.valid ? "ok" : "bad");
-    const verTag = state.v0Output ? (state.viewingV0 ? "Bản gốc V0 · " : "Bản V8 · ") : "";
+    const verTag = state.v0Output ? (state.viewingV0 ? "Bản gốc V0 · " : "Bản V8 · ")
+      : (state.meta && state.meta.customSolved ? "Tự giải trên web · " : "");
     v.textContent = r.valid ? `${verTag}Hợp lệ · chấm trong ${fmt(r.ms)} ms` : `${verTag}Không hợp lệ · ${r.errors.length} lỗi`;
     $("mN").textContent = fmt(r.n);
     $("mUB").textContent = fmt(r.ub);
@@ -118,6 +360,11 @@
       cb.innerHTML = html;
       const tb = $("toggleVersion");
       if (tb) tb.onclick = toggleVersion;
+    } else if (cb && state.meta && state.meta.customSolved && ref6.valid) {
+      cb.hidden = false;
+      cb.classList.remove("v0-mode");
+      cb.innerHTML = `Bộ giải nhanh trên trình duyệt đạt <strong>${ref6.n}/${ref6.ub} bộ (${fmt(ref6.utilization * 100, 2)}%)</strong>. ` +
+        `Để tối ưu sâu hơn ở mức thi đấu, chạy <code>CHAY_THU.bat</code> (C++ V8) rồi bấm <b>Nạp output sẵn</b>.`;
     } else if (cb) {
       cb.hidden = true;
       cb.classList.remove("v0-mode");
@@ -136,6 +383,7 @@
   // ---------- vẽ ----------
   function draw() {
     const { input: inp, output: out, result: r } = state;
+    if (!inp) return;
     svg.innerHTML = "";
     const g = document.createElementNS(NS, "g");
     g.setAttribute("id", "world");
@@ -197,6 +445,18 @@
     applyView();
   }
 
+  function exportCurrentJson() {
+    if (!state.output) return;
+    const base = (state.customName ? state.customName.replace(/\.json$/i, "") : "vainest") +
+      `_n${state.result ? state.result.n : 0}_out.json`;
+    const blob = new Blob([JSON.stringify(state.output, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = base;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
   function exportCurrentSvg() {
     if (!state.input || !state.output) return;
     const inp = state.input, W = inp.W, L = inp.L;
@@ -232,6 +492,7 @@
   }
   $("fit").onclick = () => { state.showGap = false; $("zoomGap").classList.remove("active-btn"); draw(); fit(); };
   $("zoomGap").onclick = zoomToMinGap;
+  $("exportJson").onclick = exportCurrentJson;
   $("exportSvg").onclick = exportCurrentSvg;
   window.addEventListener("resize", fit);
 
@@ -256,7 +517,7 @@
   });
   svg.addEventListener("mousemove", (e) => {
     const t = e.target;
-    if (!t.dataset || t.dataset.k === undefined) { tip.hidden = true; return; }
+    if (!t.dataset || t.dataset.k === undefined || !state.output) { tip.hidden = true; return; }
     const q = state.output.placements[+t.dataset.k];
     const rect = wrap.getBoundingClientRect();
     tip.hidden = false;
@@ -268,7 +529,7 @@
   svg.addEventListener("click", (e) => {
     if (drag && drag.moved) return;
     const t = e.target;
-    if (t.dataset && t.dataset.k !== undefined) {
+    if (t.dataset && t.dataset.k !== undefined && state.output) {
       const sid = state.output.placements[+t.dataset.k].set_id;
       state.focusSet = state.focusSet === sid ? null : sid;
     } else state.focusSet = null;

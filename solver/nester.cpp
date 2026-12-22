@@ -374,6 +374,11 @@ bool loadInputData(const std::string& path, InputData& in, std::string& err) {
     std::ostringstream ss;
     ss << fin.rdbuf();
     std::string text = ss.str();
+    // Tolerate a UTF-8 BOM (e.g. files saved by Windows Notepad / PowerShell)
+    if (text.size() >= 3 && (unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB &&
+        (unsigned char)text[2] == 0xBF) {
+        text.erase(0, 3);
+    }
 
     JP jp(text);
     JV root;

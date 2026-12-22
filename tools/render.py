@@ -14,7 +14,7 @@ def color(i, n):
 
 
 def render(inp, out, scale=0.2, title=None):
-    L, W = inp["L"], inp["W"]
+    L, W = inp.get("L", 6000), inp.get("W", 1500)  # đề cho phép bỏ trống L, W (mặc định 6000 × 1500)
     types = {p["id"]: k for k, p in enumerate(inp["pieces"])}
     radius = {p["id"]: p.get("radius") for p in inp["pieces"]}
     pad = 10
@@ -47,6 +47,6 @@ if __name__ == "__main__":
     ap.add_argument("--scale", type=float, default=0.2)
     ap.add_argument("--title", default=None)
     a = ap.parse_args()
-    inp = json.load(open(a.input, encoding="utf-8"))
-    out = json.load(open(a.output, encoding="utf-8"))
+    inp = json.load(open(a.input, encoding="utf-8-sig"))
+    out = json.load(open(a.output, encoding="utf-8-sig"))
     open(a.svg, "w", encoding="utf-8").write(render(inp, out, a.scale, a.title))

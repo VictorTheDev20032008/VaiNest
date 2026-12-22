@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 /out*.json
 /tmp/
+ket_qua/
+ITHackathon-main/
+/set_*.json

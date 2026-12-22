@@ -83,9 +83,11 @@
   }
 
   window.checkLayout = function (inp, out) {
-    const L = inp.L, W = inp.W;
+    const L = (inp && inp.L != null) ? inp.L : 6000;
+    const W = (inp && inp.W != null) ? inp.W : 1500;
+    const pieces = (inp && Array.isArray(inp.pieces)) ? inp.pieces : [];
     const types = {}; let aSet = 0; const need = {};
-    for (const p of inp.pieces) { types[p.id] = p; aSet += pieceArea(p) * p.quantity; need[p.id] = p.quantity; }
+    for (const p of pieces) { types[p.id] = p; aSet += pieceArea(p) * p.quantity; need[p.id] = p.quantity; }
     const errors = [], bad = new Set(), badSets = new Set();
     const shapes = [];
     const pl = (out && out.placements) || [];

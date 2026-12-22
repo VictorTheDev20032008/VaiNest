@@ -318,9 +318,9 @@ def main():
     ap.add_argument("--json", action="store_true", help="in kết quả dạng JSON")
     a = ap.parse_args()
     try:
-        with open(a.input, encoding="utf-8") as f:
+        with open(a.input, encoding="utf-8-sig") as f:
             inp = json.load(f, parse_constant=_reject_nonfinite)
-        with open(a.output, encoding="utf-8") as f:
+        with open(a.output, encoding="utf-8-sig") as f:
             out = json.load(f, parse_constant=_reject_nonfinite)
         r = check(inp, out)
     except Exception as exc:

@@ -26,16 +26,35 @@
     <aside class="side">
       <section class="card">
         <h2>Dữ liệu</h2>
-        <label class="field">Ví dụ có sẵn
+        <label class="field">Nguồn dữ liệu (6 lựa chọn)
           <select id="example"></select>
         </label>
         <div class="drop" id="drop">
-          <p>Kéo thả <b>input.json</b> và <b>output.json</b> vào đây</p>
+          <p>Kéo thả file đề bài <b>input.json</b> vào đây để tự xếp vải</p>
           <div class="row">
-            <label class="btn">Chọn input<input type="file" id="fileIn" accept=".json" hidden></label>
-            <label class="btn">Chọn output<input type="file" id="fileOut" accept=".json" hidden></label>
+            <label class="btn">Chọn đề (.json)<input type="file" id="fileIn" accept=".json" hidden></label>
+            <label class="btn ghost">Nạp output sẵn<input type="file" id="fileOut" accept=".json" hidden></label>
           </div>
-          <p class="hint">File chỉ được đọc trong trình duyệt, không gửi lên máy chủ nào.</p>
+          <div id="customFileInfo" class="file-info" hidden></div>
+          <div id="solveControls" class="solve-controls" hidden>
+            <div class="solve-row">
+              <select id="solveTime" aria-label="Thời gian giải">
+                <option value="3">3 giây (nhanh)</option>
+                <option value="5" selected>5 giây (cân bằng)</option>
+                <option value="10">10 giây (kỹ)</option>
+                <option value="20">20 giây (sâu)</option>
+              </select>
+              <button id="btnSolve" class="btn primary" type="button">▶ Giải &amp; Xếp vải</button>
+              <button id="btnStop" class="btn danger" type="button" hidden>■ Dừng</button>
+            </div>
+            <div id="solveStatus" class="solve-status" hidden></div>
+          </div>
+          <details class="paste-box" id="pasteBox">
+            <summary>Hoặc dán trực tiếp nội dung JSON đề bài</summary>
+            <textarea id="jsonPaste" rows="5" placeholder='{"L": 6000, "W": 1500, "pieces": [...]}'></textarea>
+            <button id="btnParsePaste" class="btn ghost full" type="button">Nạp &amp; Giải JSON vừa dán</button>
+          </details>
+          <p class="hint">Mọi dữ liệu giải trực tiếp trên trình duyệt, không gửi lên máy chủ nào.</p>
         </div>
       </section>
 
@@ -73,6 +92,7 @@
         </div>
         <span class="tip">Lăn chuột để phóng to, kéo để di chuyển, bấm vào mảnh để làm nổi cả bộ</span>
         <button class="btn ghost" id="zoomGap" title="Phóng to đúng vị trí cặp mảnh sát nhau nhất">Soi khe nhỏ nhất</button>
+        <button class="btn ghost" id="exportJson" title="Tải file tọa độ kết quả output.json">Tải JSON</button>
         <button class="btn ghost" id="exportSvg" title="Tải bố cục hiện tại ra file SVG">Xuất SVG</button>
         <button class="btn ghost" id="fit">Vừa khung</button>
       </div>
@@ -85,15 +105,17 @@
 
   <main id="view-howto" class="howto" hidden>
     <article class="card prose">
-      <h2>Chạy solver trên máy (VảiNest V8)</h2>
-<pre><code>git clone &lt;repo&gt; && cd &lt;repo&gt;
+      <h2>Giải trực tiếp trên web hoặc chạy solver C++ V8</h2>
+      <p>Bạn có thể chọn <b>Tự nhập file JSON đề bài</b> trong mục <b>Dữ liệu</b> (hoặc kéo thả thẳng file <code>.json</code> vào khung) để trình duyệt tự giải và vẽ bố cục trong vài giây.
+        Để đạt điểm tối đa ở cấp thi đấu (82–87% vải), chạy bản solver C++17 V8 trên máy tính:</p>
+<pre><code>git clone https://github.com/VictorTheDev20032008/VaiNest &amp;&amp; cd VaiNest
 make                      # biên dịch solver/nester (C++17, -O3 -pthread, 0 thư viện ngoài)
 ./solver/nester data/samples/set_000000.json out.json --time 30
 python checker/check.py data/samples/set_000000.json out.json
 python tests/run_e2e.py --self-test
 python tools/render.py data/samples/set_000000.json out.json layout.svg</code></pre>
       <h2>Định dạng &amp; Tham số chính</h2>
-      <p>Đầu vào gồm <code>L</code>, <code>W</code> (mm) và danh sách mảnh (<code>id</code>, <code>quantity</code>,
+      <p>Đầu vào gồm <code>L</code>, <code>W</code> (mm, mặc định 6000 × 1500 nếu bỏ trống) và danh sách mảnh (<code>id</code>, <code>quantity</code>,
         <code>vertices</code> ngược chiều kim đồng hồ hoặc <code>radius</code>). Đầu ra là
         <code>{"placements": [{"set_id", "piece_id", "vertices" | "center"}]}</code> với toạ độ cuối cùng (≥ 10 chữ số thập phân).</p>
       <p>Tham số: <code>--time S</code> (ngân sách giây, tối đa 120), <code>--threads T</code> (đa luồng, <code>1</code> để tất định),
@@ -117,6 +139,7 @@ python tools/render.py data/samples/set_000000.json out.json layout.svg</code></
   <footer class="foot">IT Hackathon 2026 · Vòng loại · Dữ liệu xử lý hoàn toàn trên trình duyệt</footer>
 
   <script src="checker.js"></script>
+  <script src="solver-worker.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

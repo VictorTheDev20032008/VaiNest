@@ -68,6 +68,15 @@ Chạy kiểm định 6 bộ (gồm `set_000000` và 5 bộ khó nhất trước
 
 ## Cài đặt & Chạy nhanh
 
+### Cách dễ nhất trên Windows: `CHAY_THU.bat` (không cần gõ lệnh)
+
+1. **Kéo thả** một hoặc nhiều file đề bài `.json` vào file `CHAY_THU.bat`
+   (hoặc bấm đúp `CHAY_THU.bat`, kéo file `.json` vào cửa sổ rồi bấm Enter).
+2. Chương trình tự giải (mặc định 30 giây/đề, sửa dòng `set "SEC=30"` nếu muốn), chấm bằng `checker/check.py`
+   và mở hình bố cục SVG trên trình duyệt.
+3. Kết quả nằm trong thư mục `ket_qua/` (`<tên đề>_out.json` và `<tên đề>.svg`). Có thể nạp vào Web Demo bằng
+   nút **Chọn input** / **Chọn output** để xem và soi khe.
+
 ### Linux / macOS
 
 ```bash
